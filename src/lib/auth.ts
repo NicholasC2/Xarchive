@@ -1,0 +1,73 @@
+import { prisma } from '#/db'
+import { betterAuth } from 'better-auth'
+import { prismaAdapter } from 'better-auth/adapters/prisma'
+import { tanstackStartCookies } from 'better-auth/tanstack-start'
+import { Resend } from 'resend'
+import { getUserPlugin } from './auth-get-user'
+
+const resend = new Resend(process.env.RESEND_API_KEY)
+
+async function sendVerificationEmail(
+  user: typeof auth.$Infer.Session.user,
+  url: string
+) {
+  const year = new Date().getFullYear()
+
+  const email = `Xarchive.
+
+Verify your email
+
+Please click the link below to verify your email address and complete your Xarchive registration.
+
+<a href="${url}">Verify Email</a>
+
+If you didn't create an Xarchive account, you can safely ignore this email.
+
+© ${year} Xarchive. All rights reserved.`
+
+  const { error } = await resend.emails.send({
+    from: 'Xarchive <xarchive@nicholasc.net>',
+    to: user.email,
+    subject: 'Verify your email | Xarchive',
+
+    html: email,
+    text: email
+  })
+
+  if (error) {
+    throw new Error(error.message)
+  }
+}
+
+export const auth = betterAuth({
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendVerificationEmail(user, url)
+    },
+  },
+  user: {
+    changeEmail: {
+      enabled: true,
+    },
+    additionalFields: {
+      bio: {
+        type: 'string',
+        defaultValue: "",
+        input: true
+      }
+    }
+  },
+  database: prismaAdapter(prisma, {
+    provider: 'postgresql',
+  }),
+  plugins: [
+    tanstackStartCookies(),
+    getUserPlugin()
+  ],
+})

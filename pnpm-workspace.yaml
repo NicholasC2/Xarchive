@@ -1,0 +1,22 @@
+allowBuilds:
+  '@prisma/client': false
+  '@prisma/engines': false
+  '@sentry/cli': false
+  better-sqlite3: false
+  esbuild: false
+  prisma: false
+minimumReleaseAgeExclude:
+  - '@tanstack/react-table@9.3.4'
+  - '@tanstack/table-core@9.3.4'
+  - resend@6.50.1
+permissions:
+  '@tanstack/devtools-vite':
+    skills: false
+  '@tanstack/match-sorter-utils':
+    skills: false
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/react-start':
+    skills: false
+  '@tanstack/react-table':
+    skills: false
