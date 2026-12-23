@@ -4,6 +4,7 @@ import DashboardNav from './-nav'
 import { useForm } from '@tanstack/react-form'
 import { useEffect, useState } from 'react'
 import { requireAuth } from '#/lib/auth-proxy'
+import type { Status } from '../__root'
 
 export const Route = createFileRoute('/dashboard/')({
   	beforeLoad: requireAuth,
@@ -12,13 +13,13 @@ export const Route = createFileRoute('/dashboard/')({
 
 export default function UpdateInfo() {
 	const { data: session } = authClient.useSession()
-	const [error, setError] = useState('')
-	const [loading, setLoading] = useState(true)
-  	const [success, setSuccess] = useState(false)
+	const [status, setStatus] = useState<Status>({
+		status: "loading"
+	})
 
 	useEffect(() => {
 		if (session?.user) {
-			setLoading(false)
+			setStatus({})
 		}
 	}, [session?.user])
 
@@ -30,9 +31,9 @@ export default function UpdateInfo() {
 		},
 
 		onSubmit: async ({ value }) => {
-			setSuccess(false)
-			setLoading(true)
-			setError("")
+			setStatus({
+				status: "loading"
+			})
 
 			const result = await authClient.updateUser({
 				name: value.name,
@@ -40,13 +41,19 @@ export default function UpdateInfo() {
 				bio: value.bio
 			})
 
-			if(result.error) {
-				setError(result.error.message ?? "")
-			} else {
-				setSuccess(true)
-			}
+			setStatus({})
 
-			setLoading(false)
+			if(result.error) {
+				setStatus({
+					status: "fail",
+					message: result.error.message ?? "Sign in failed"
+				})
+			} else {
+				setStatus({
+					status: "success",
+					message: "Updated info"
+				})
+			}
 		},
 	})
 
@@ -88,7 +95,7 @@ export default function UpdateInfo() {
 								onChange={(e) =>
 									field.handleChange(e.target.value)
 								}
-								disabled={loading}
+								disabled={status.status == "loading"}
 							/>
 						</div>
 					)}
@@ -108,7 +115,7 @@ export default function UpdateInfo() {
 								onChange={(e) =>
 									field.handleChange(e.target.value)
 								}
-								disabled={loading}
+								disabled={status.status == "loading"}
 							/>
 						</div>
 					)}
@@ -116,13 +123,12 @@ export default function UpdateInfo() {
 
 				<button 
 					type="submit"
-					disabled={loading}
+					disabled={status.status == "loading"}
 				>
 					Update Info
 				</button>
 
-				{error && <span className="fail-text">{error}</span>}
-        		{success && <span className='success-text'>Info Updated</span>}
+      			{status.message && <span className={`${status.status}-text`}>{status.message}</span>}
 			</form>
 		</div>
 	)

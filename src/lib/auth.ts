@@ -1,6 +1,6 @@
-import { prisma } from '#/db'
+import { db } from '#/db/db'
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from 'better-auth'
-import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { Resend } from 'resend'
 import { getUserPlugin } from './auth-get-user'
@@ -48,6 +48,7 @@ export const auth = betterAuth({
     sendOnSignUp: true,
 
     sendVerificationEmail: async ({ user, url }) => {
+      // @ts-ignore
       await sendVerificationEmail(user, url)
     },
   },
@@ -63,8 +64,8 @@ export const auth = betterAuth({
       }
     }
   },
-  database: prismaAdapter(prisma, {
-    provider: 'postgresql',
+  database: drizzleAdapter(db, {
+    provider: "pg",
   }),
   plugins: [
     tanstackStartCookies(),

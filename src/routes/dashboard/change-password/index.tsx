@@ -1,9 +1,10 @@
 import { authClient } from '#/lib/auth-client'
 import { useForm } from '@tanstack/react-form'
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import DashboardNav from '../-nav'
 import { requireAuth } from '#/lib/auth-proxy'
+import type { Status } from '#/routes/__root'
 
 export const Route = createFileRoute('/dashboard/change-password/')({
 	beforeLoad: requireAuth,
@@ -12,9 +13,16 @@ export const Route = createFileRoute('/dashboard/change-password/')({
 
 
 export default function ChangePassword() {
-	const [error, setError] = useState('')
-	const [loading, setLoading] = useState(false)
-  	const [success, setSuccess] = useState(false)
+	const { data: session } = authClient.useSession()
+	const [status, setStatus] = useState<Status>({
+		status: "loading"
+	})
+
+	useEffect(() => {
+		if (session?.user) {
+			setStatus({})
+		}
+	}, [session?.user])
 
 	const form = useForm({
 		defaultValues: {
@@ -24,9 +32,9 @@ export default function ChangePassword() {
 		},
 
 		onSubmit: async ({ value }) => {
-			setSuccess(false)
-			setLoading(true)
-			setError("")
+      		setStatus({
+				status: "loading"
+			})
 
 			if(value.newPassword == value.confirmNewPassword) {
 				const result = await authClient.changePassword({
@@ -34,16 +42,25 @@ export default function ChangePassword() {
 					currentPassword: value.currentPassword
 				})
 
+				setStatus({})
+
 				if(result.error) {
-					setError(result.error.message ?? "")
+					setStatus({
+						status: "fail",
+						message: result.error.message ?? "Sign in failed"
+					})
 				} else {
-					setSuccess(true)
+					setStatus({
+						status: "success",
+						message: "Passowrd changed"
+					})
 				}
 			} else {
-				setError("Passwords must match")
+				setStatus({
+					status: "fail",
+					message: "Passwords must match"
+				})
 			}
-
-			setLoading(false)
 		},
 	})
 
@@ -85,7 +102,7 @@ export default function ChangePassword() {
 								onChange={(e) =>
 									field.handleChange(e.target.value)
 								}
-								disabled={loading}
+								disabled={status.status == "loading"}
 							/>
 						</div>
 					)}
@@ -107,7 +124,7 @@ export default function ChangePassword() {
 								onChange={(e) =>
 									field.handleChange(e.target.value)
 								}
-								disabled={loading}
+								disabled={status.status == "loading"}
 							/>
 						</div>
 					)}
@@ -129,7 +146,7 @@ export default function ChangePassword() {
 								onChange={(e) =>
 									field.handleChange(e.target.value)
 								}
-								disabled={loading}
+								disabled={status.status == "loading"}
 							/>
 						</div>
 					)}
@@ -137,13 +154,12 @@ export default function ChangePassword() {
 
 				<button 
 					type="submit"
-					disabled={loading}
+					disabled={status.status == "loading"}
 				>
 					Change Password
 				</button>
 
-				{error && <span className="fail-text">{error}</span>}
-        		{success && <span className='success-text'>Password Changed</span>}
+      			{status.message && <span className={`${status.status}-text`}>{status.message}</span>}
 			</form>
 		</div>
 	)

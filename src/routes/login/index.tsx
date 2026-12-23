@@ -1,8 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { authClient } from '#/lib/auth-client'
 import { useState } from 'react'
 import { requireGuest } from '#/lib/auth-proxy'
+import type { Status } from '../__root'
 
 export const Route = createFileRoute('/login/')({
 	beforeLoad: requireGuest,
@@ -10,8 +11,9 @@ export const Route = createFileRoute('/login/')({
 })
 
 export default function LoginForm() {
-	const [error, setError] = useState('')
-	const [loading, setLoading] = useState(false)
+	const [status, setStatus] = useState<Status>({})
+
+	const router = useRouter();
 	const search = Route.useSearch() as any
 	const redirectTo = search.redirect_uri || '/'
 
@@ -22,8 +24,9 @@ export default function LoginForm() {
 		},
 
 		onSubmit: async ({ value }) => {
-			setLoading(true)
-			setError("")
+			setStatus({
+				status: "loading"
+			})
 
 			const result = await authClient.signIn.email({
 				email: value.email,
@@ -31,11 +34,21 @@ export default function LoginForm() {
 				callbackURL: redirectTo
 			})
 
-			if(result.error) {
-				setError(result.error.message ?? "")
-			}
+			setStatus({})
 
-			setLoading(false)
+			if(result.error) {
+				setStatus({
+					status: "fail",
+					message: result.error.message ?? "Sign in failed"
+				})
+			} else {
+				setStatus({
+					status: "success",
+					message: "Sign in successful, redirecting..."
+				})
+
+				router.navigate({ to: redirectTo })
+			}
 		},
 	})
 
@@ -64,7 +77,7 @@ export default function LoginForm() {
 							onChange={(e) =>
 								field.handleChange(e.target.value)
 							}
-							disabled={loading}
+							disabled={status.status == "loading"}
 						/>
 					</div>
 				)}
@@ -85,7 +98,7 @@ export default function LoginForm() {
 							onChange={(e) =>
 								field.handleChange(e.target.value)
 							}
-							disabled={loading}
+							disabled={status.status == "loading"}
 						/>
 					</div>
 				)}
@@ -93,12 +106,12 @@ export default function LoginForm() {
 
 			<button 
 				type="submit"
-				disabled={loading}
+				disabled={status.status == "loading"}
 			>
 				Login
 			</button>
 
-			{error && <span className="fail-text">{error}</span>}
+      		{status.message && <span className={`${status.status}-text`}>{status.message}</span>}
 		</form>
 	)
 }

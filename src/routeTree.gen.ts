@@ -10,18 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContributeArtistRouteImport } from './routes/contribute/artist'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
-import { Route as ProfileSplatRouteImport } from './routes/profile/$'
 import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ArtistIdIndexRouteImport } from './routes/artist/$id/index'
+import { Route as ArtistIdEditRouteImport } from './routes/artist/$id/edit'
 import { Route as DashboardChangeEmailIndexRouteImport } from './routes/dashboard/change-email/index'
 import { Route as DashboardChangePasswordIndexRouteImport } from './routes/dashboard/change-password/index'
 import { Route as DashboardVerifyEmailIndexRouteImport } from './routes/dashboard/verify-email/index'
+import { Route as ProfileIdIndexRouteImport } from './routes/profile/$id/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContributeArtistRoute = ContributeArtistRouteImport.update({
+  id: '/contribute/artist',
+  path: '/contribute/artist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -34,11 +42,6 @@ const LoginIndexRoute = LoginIndexRouteImport.update({
   path: '/login/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfileSplatRoute = ProfileSplatRouteImport.update({
-  id: '/profile/$',
-  path: '/profile/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SignupIndexRoute = SignupIndexRouteImport.update({
   id: '/signup/',
   path: '/signup/',
@@ -47,6 +50,16 @@ const SignupIndexRoute = SignupIndexRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtistIdIndexRoute = ArtistIdIndexRouteImport.update({
+  id: '/artist/$id/',
+  path: '/artist/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtistIdEditRoute = ArtistIdEditRouteImport.update({
+  id: '/artist/$id/edit',
+  path: '/artist/$id/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardChangeEmailIndexRoute =
@@ -67,87 +80,113 @@ const DashboardVerifyEmailIndexRoute =
     path: '/dashboard/verify-email/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ProfileIdIndexRoute = ProfileIdIndexRouteImport.update({
+  id: '/profile/$id/',
+  path: '/profile/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/profile/$': typeof ProfileSplatRoute
+  '/contribute/artist': typeof ContributeArtistRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/login/': typeof LoginIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/artist/$id/edit': typeof ArtistIdEditRoute
+  '/artist/$id/': typeof ArtistIdIndexRoute
   '/dashboard/change-email/': typeof DashboardChangeEmailIndexRoute
   '/dashboard/change-password/': typeof DashboardChangePasswordIndexRoute
   '/dashboard/verify-email/': typeof DashboardVerifyEmailIndexRoute
+  '/profile/$id/': typeof ProfileIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/profile/$': typeof ProfileSplatRoute
+  '/contribute/artist': typeof ContributeArtistRoute
   '/dashboard': typeof DashboardIndexRoute
   '/login': typeof LoginIndexRoute
   '/signup': typeof SignupIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/artist/$id/edit': typeof ArtistIdEditRoute
+  '/artist/$id': typeof ArtistIdIndexRoute
   '/dashboard/change-email': typeof DashboardChangeEmailIndexRoute
   '/dashboard/change-password': typeof DashboardChangePasswordIndexRoute
   '/dashboard/verify-email': typeof DashboardVerifyEmailIndexRoute
+  '/profile/$id': typeof ProfileIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/profile/$': typeof ProfileSplatRoute
+  '/contribute/artist': typeof ContributeArtistRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/login/': typeof LoginIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/artist/$id/edit': typeof ArtistIdEditRoute
+  '/artist/$id/': typeof ArtistIdIndexRoute
   '/dashboard/change-email/': typeof DashboardChangeEmailIndexRoute
   '/dashboard/change-password/': typeof DashboardChangePasswordIndexRoute
   '/dashboard/verify-email/': typeof DashboardVerifyEmailIndexRoute
+  '/profile/$id/': typeof ProfileIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/profile/$'
+    | '/contribute/artist'
     | '/dashboard/'
     | '/login/'
     | '/signup/'
     | '/api/auth/$'
+    | '/artist/$id/edit'
+    | '/artist/$id/'
     | '/dashboard/change-email/'
     | '/dashboard/change-password/'
     | '/dashboard/verify-email/'
+    | '/profile/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/profile/$'
+    | '/contribute/artist'
     | '/dashboard'
     | '/login'
     | '/signup'
     | '/api/auth/$'
+    | '/artist/$id/edit'
+    | '/artist/$id'
     | '/dashboard/change-email'
     | '/dashboard/change-password'
     | '/dashboard/verify-email'
+    | '/profile/$id'
   id:
     | '__root__'
     | '/'
-    | '/profile/$'
+    | '/contribute/artist'
     | '/dashboard/'
     | '/login/'
     | '/signup/'
     | '/api/auth/$'
+    | '/artist/$id/edit'
+    | '/artist/$id/'
     | '/dashboard/change-email/'
     | '/dashboard/change-password/'
     | '/dashboard/verify-email/'
+    | '/profile/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ProfileSplatRoute: typeof ProfileSplatRoute
+  ContributeArtistRoute: typeof ContributeArtistRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
   SignupIndexRoute: typeof SignupIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ArtistIdEditRoute: typeof ArtistIdEditRoute
+  ArtistIdIndexRoute: typeof ArtistIdIndexRoute
   DashboardChangeEmailIndexRoute: typeof DashboardChangeEmailIndexRoute
   DashboardChangePasswordIndexRoute: typeof DashboardChangePasswordIndexRoute
   DashboardVerifyEmailIndexRoute: typeof DashboardVerifyEmailIndexRoute
+  ProfileIdIndexRoute: typeof ProfileIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -157,6 +196,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contribute/artist': {
+      id: '/contribute/artist'
+      path: '/contribute/artist'
+      fullPath: '/contribute/artist'
+      preLoaderRoute: typeof ContributeArtistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -173,13 +219,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profile/$': {
-      id: '/profile/$'
-      path: '/profile/$'
-      fullPath: '/profile/$'
-      preLoaderRoute: typeof ProfileSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/signup/': {
       id: '/signup/'
       path: '/signup'
@@ -192,6 +231,20 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artist/$id/': {
+      id: '/artist/$id/'
+      path: '/artist/$id'
+      fullPath: '/artist/$id/'
+      preLoaderRoute: typeof ArtistIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artist/$id/edit': {
+      id: '/artist/$id/edit'
+      path: '/artist/$id/edit'
+      fullPath: '/artist/$id/edit'
+      preLoaderRoute: typeof ArtistIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/change-email/': {
@@ -215,19 +268,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardVerifyEmailIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/$id/': {
+      id: '/profile/$id/'
+      path: '/profile/$id'
+      fullPath: '/profile/$id/'
+      preLoaderRoute: typeof ProfileIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ProfileSplatRoute: ProfileSplatRoute,
+  ContributeArtistRoute: ContributeArtistRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
   SignupIndexRoute: SignupIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ArtistIdEditRoute: ArtistIdEditRoute,
+  ArtistIdIndexRoute: ArtistIdIndexRoute,
   DashboardChangeEmailIndexRoute: DashboardChangeEmailIndexRoute,
   DashboardChangePasswordIndexRoute: DashboardChangePasswordIndexRoute,
   DashboardVerifyEmailIndexRoute: DashboardVerifyEmailIndexRoute,
+  ProfileIdIndexRoute: ProfileIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

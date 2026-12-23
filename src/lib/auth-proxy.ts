@@ -22,6 +22,14 @@ export async function requireAuth({ location }: {
 	}
 }
 
+export async function requireVerifiedAuth() {
+	if(!(await getSession())?.user.emailVerified) {
+        throw redirect({
+            to: '/dashboard'
+        })
+	}
+}
+
 export async function requireNotVerifiedAuth() {
 	if((await getSession())?.user.emailVerified) {
         throw redirect({

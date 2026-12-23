@@ -1,9 +1,10 @@
 import { authClient } from '#/lib/auth-client'
 import { useForm } from '@tanstack/react-form'
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import DashboardNav from '../-nav'
 import { requireNotVerifiedAuth } from '#/lib/auth-proxy'
+import type { Status } from '#/routes/__root'
 
 export const Route = createFileRoute('/dashboard/verify-email/')({
 	beforeLoad: requireNotVerifiedAuth,
@@ -12,9 +13,16 @@ export const Route = createFileRoute('/dashboard/verify-email/')({
 
 
 export default function VerifyEmail() {
-	const [error, setError] = useState('')
-	const [loading, setLoading] = useState(false)
-  	const [success, setSuccess] = useState(false)
+	const { data: session } = authClient.useSession()
+	const [status, setStatus] = useState<Status>({
+		status: "loading"
+	})
+
+	useEffect(() => {
+		if (session?.user) {
+			setStatus({})
+		}
+	}, [session?.user])
 
 	const form = useForm({
 		defaultValues: {
@@ -22,21 +30,27 @@ export default function VerifyEmail() {
 		},
 
 		onSubmit: async ({ value }) => {
-      		setSuccess(false)
-			setLoading(true)
-			setError("")
+      		setStatus({
+				status: "loading"
+			})
 
 			const result = await authClient.sendVerificationEmail({
 				email: value.confirmEmail
 			})
 
-			if(result.error) {
-				setError(result.error.message ?? "")
-			} else {
-				setSuccess(true)
-			}
+			setStatus({})
 
-			setLoading(false)
+			if(result.error) {
+				setStatus({
+					status: "fail",
+					message: result.error.message ?? "Sign in failed"
+				})
+			} else {
+				setStatus({
+					status: "success",
+					message: "Email sent"
+				})
+			}
 		},
 	})
 
@@ -79,7 +93,7 @@ export default function VerifyEmail() {
 								onChange={(e) =>
 									field.handleChange(e.target.value)
 								}
-								disabled={loading}
+								disabled={status.status == "loading"}
 							/>
 						</div>
 					)}
@@ -87,13 +101,12 @@ export default function VerifyEmail() {
 
 				<button 
 					type="submit"
-					disabled={loading}
+					disabled={status.status == "loading"}
 				>
 					Change Password
 				</button>
 
-				{error && <span className="fail-text">{error}</span>}
-        		{success && <span className='success-text'>Email Sent</span>}
+      			{status.message && <span className={`${status.status}-text`}>{status.message}</span>}
 			</form>
 		</div>
 	)

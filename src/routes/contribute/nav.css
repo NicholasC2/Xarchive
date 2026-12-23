@@ -1,0 +1,5 @@
+.contribute-nav {
+    display: flex;
+    flex-direction: row;
+    gap: calc(var(--spacing) * 1)
+}

@@ -1,8 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { authClient } from '#/lib/auth-client'
 import { useState } from 'react'
 import { requireGuest } from '#/lib/auth-proxy'
+import type { Status } from '../__root'
 
 export const Route = createFileRoute('/signup/')({
 	beforeLoad: requireGuest,
@@ -10,8 +11,8 @@ export const Route = createFileRoute('/signup/')({
 })
 
 export default function SignupForm() {
-	const [error, setError] = useState('')
-	const [loading, setLoading] = useState(false)
+	const [status, setStatus] = useState<Status>({})
+	const router = useRouter();
 	const search = Route.useSearch() as any
 	const redirectTo = search.redirect_uri || '/'
 
@@ -24,25 +25,38 @@ export default function SignupForm() {
 		},
 
 		onSubmit: async ({ value }) => {
-			setLoading(true)
-			setError("")
+			setStatus({
+				status: "loading"
+			})
 
 			if(value.password == value.confirmPassword) {
 				const result = await authClient.signUp.email({
 					email: value.email,
 					password: value.password,
-					name: value.name,
-					callbackURL: redirectTo
+					name: value.name
 				})
 
+				setStatus({})
+
 				if(result.error) {
-					setError(result.error.message ?? "")
+					setStatus({
+						status: "fail",
+						message: result.error.message ?? "Sign up failed"
+					})
+				} else {
+					setStatus({
+						status: "success",
+						message: "Sign up successful, redirecting..."
+					})
+
+					router.navigate({ to: redirectTo })
 				}
 			} else {
-				setError("Passwords must match")
+				setStatus({
+					status: "fail",
+					message: "Passwords must match"
+				})
 			}
-
-			setLoading(false)
 		},
 	})
 
@@ -72,7 +86,7 @@ export default function SignupForm() {
 							onChange={(e) =>
 								field.handleChange(e.target.value)
 							}
-							disabled={loading}
+							disabled={status.status == "loading"}
 						/>
 					</div>
 				)}
@@ -94,7 +108,7 @@ export default function SignupForm() {
 							onChange={(e) =>
 								field.handleChange(e.target.value)
 							}
-							disabled={loading}
+							disabled={status.status == "loading"}
 						/>
 					</div>
 				)}
@@ -116,7 +130,7 @@ export default function SignupForm() {
 							onChange={(e) =>
 								field.handleChange(e.target.value)
 							}
-							disabled={loading}
+							disabled={status.status == "loading"}
 						/>
 					</div>
 				)}
@@ -136,7 +150,7 @@ export default function SignupForm() {
     						value={field.state.value}
 							onBlur={field.handleBlur}
                     		onChange={(e) => field.handleChange(e.target.value)}
-							disabled={loading}
+							disabled={status.status == "loading"}
 						/>
 					</div>
 				)}
@@ -144,12 +158,12 @@ export default function SignupForm() {
 
 			<button 
 				type="submit"
-				disabled={loading}
+				disabled={status.status == "loading"}
 			>
 				Sign up
 			</button>
 
-			{error && <span className="fail-text">{error}</span>}
+      		{status.message && <span className={`${status.status}-text`}>{status.message}</span>}
 		</form>
 	)
 }
