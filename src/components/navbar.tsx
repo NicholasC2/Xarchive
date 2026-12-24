@@ -120,7 +120,7 @@ interface BetterAuthHeader {
 	error: BetterFetchError | null
 }
 
-export default function BetterAuthHeader({ session, isPending, error }: BetterAuthHeader) {
+export default function BetterAuthHeader({ session, isPending }: BetterAuthHeader) {
 	const [userMenuShowing, setUserMenuShowing] = useState(false);
 	const ref = useRef<HTMLDivElement>(null)
 
