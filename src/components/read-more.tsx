@@ -11,7 +11,7 @@ export function ReadMore({ text, maxLen = 90 }: ReadMoreProps) {
     return (
         <p className="whitespace-normal break-words">
             {expanded ? text : (text.length <= maxLen ? text : text.slice(0, maxLen)+"…")}
-            {text.length > maxLen && <a onClick={()=>setExpanded(prev => !prev)} className="ml-1 cursor-pointer text-nowrap">
+            {text.length > maxLen && <a onClick={()=>setExpanded(prev => !prev)} className="ml-1 text-nowrap">
                 {expanded ? "Read less" : "Read more"}
             </a>}
         </p>

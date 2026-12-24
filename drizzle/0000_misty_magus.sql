@@ -5,7 +5,9 @@ CREATE TABLE "artist" (
 	"name" text NOT NULL,
 	"views" integer DEFAULT 0 NOT NULL,
 	"bio" text,
+	"contributor" text,
 	"media" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"comments" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"createdAt" timestamp DEFAULT now() NOT NULL,
 	"updatedAt" timestamp DEFAULT now() NOT NULL
 );
@@ -59,6 +61,7 @@ CREATE TABLE "verification" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+ALTER TABLE "artist" ADD CONSTRAINT "artist_contributor_user_id_fk" FOREIGN KEY ("contributor") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "artist_name_idx" ON "artist" USING btree ("name");--> statement-breakpoint

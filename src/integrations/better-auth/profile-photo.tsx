@@ -23,6 +23,7 @@ export default function BetterAuthProfilePhoto({
 				<img
 					src={imageUrl}
 					alt="Profile"
+    				referrerPolicy="no-referrer"
 					className="h-full w-full object-cover"
 				/>
 			) : (

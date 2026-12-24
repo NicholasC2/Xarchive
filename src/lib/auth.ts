@@ -4,6 +4,7 @@ import { betterAuth } from 'better-auth'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { Resend } from 'resend'
 import { getUserPlugin } from './auth-get-user'
+import "dotenv/config"
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -39,6 +40,10 @@ If you didn't create an Xarchive account, you can safely ignore this email.
   }
 }
 
+if(!process.env.BETTER_AUTH_GOOGLE_CLIENT_ID || !process.env.BETTER_AUTH_GOOGLE_SECRET) {
+  throw "missing google enviroment vars"
+}
+
 export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
@@ -51,6 +56,12 @@ export const auth = betterAuth({
       // @ts-ignore
       await sendVerificationEmail(user, url)
     },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.BETTER_AUTH_GOOGLE_CLIENT_ID,
+      clientSecret: process.env.BETTER_AUTH_GOOGLE_SECRET
+    }
   },
   user: {
     changeEmail: {

@@ -1,5 +1,5 @@
 {
-  "id": "516a4a39-85f4-4864-a7f3-8f90ca8e45de",
+  "id": "5701d6e3-7697-4e6c-922e-4e51fc989479",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -34,8 +34,21 @@
           "primaryKey": false,
           "notNull": false
         },
+        "contributor": {
+          "name": "contributor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "media": {
           "name": "media",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "comments": {
+          "name": "comments",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true,
@@ -89,7 +102,21 @@
           "with": {}
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "artist_contributor_user_id_fk": {
+          "name": "artist_contributor_user_id_fk",
+          "tableFrom": "artist",
+          "tableTo": "user",
+          "columnsFrom": [
+            "contributor"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},

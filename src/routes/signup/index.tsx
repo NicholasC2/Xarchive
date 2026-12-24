@@ -4,6 +4,7 @@ import { authClient } from '#/lib/auth-client'
 import { useState } from 'react'
 import { requireGuest } from '#/lib/auth-proxy'
 import type { Status } from '../__root'
+import { FcGoogle } from 'react-icons/fc'
 
 export const Route = createFileRoute('/signup/')({
 	beforeLoad: requireGuest,
@@ -59,6 +60,12 @@ export default function SignupForm() {
 			}
 		},
 	})
+
+	async function socialSignIn(provider: string) {
+		await authClient.signIn.social({
+			provider
+		})
+	}
 
 	return (
 		<form
@@ -162,6 +169,12 @@ export default function SignupForm() {
 			>
 				Sign up
 			</button>
+
+			<div className='flex flex-row gap-2'>
+				<button onClick={()=>socialSignIn("google")} className='secondary flex-1 flex items-center justify-center'>
+					<FcGoogle size={24} />
+				</button>
+			</div>
 
       		{status.message && <span className={`${status.status}-text`}>{status.message}</span>}
 		</form>

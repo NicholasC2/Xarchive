@@ -3,11 +3,11 @@ import { useForm } from '@tanstack/react-form'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import DashboardNav from '../-nav'
-import { requireAuth } from '#/lib/auth-proxy'
+import { requireNotSocial } from '#/lib/auth-proxy'
 import type { Status } from '#/routes/__root'
 
 export const Route = createFileRoute('/dashboard/change-password/')({
-	beforeLoad: requireAuth,
+	beforeLoad: requireNotSocial,
 	component: ChangePassword,
 })
 

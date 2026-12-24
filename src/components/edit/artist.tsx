@@ -1,13 +1,14 @@
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 
 import { addArtist, updateArtist } from '#/server/artists'
 import type { Status } from '#/routes/__root'
-import type { Artist } from '#/db/schema'
+import type { Artist, Media } from '#/db/schema'
 
-import EditMedia from './media'
+import EditMedia, { type UploadMedia } from './media'
+import { authClient } from '#/lib/auth-client'
 
 type EditArtistProps = {
 	artist?: Artist
@@ -15,8 +16,31 @@ type EditArtistProps = {
 }
 
 export default function EditArtist({ artist, children }: EditArtistProps) {
-	const [status, setStatus] = useState<Status>({})
+	const [status, setStatus] = useState<Status>({
+		status: "loading"
+	})
 	const router = useRouter()
+	const { data: session } = authClient.useSession()
+
+	useEffect(()=>{
+		if(session) {
+			setStatus({})
+
+			form.reset({
+				name: artist?.name ?? '',
+				bio: artist?.bio ?? '',
+				media: (artist?.media.filter(
+					m => m.contributor === session?.user.id
+				) ?? []).map(m => ({
+					media: m,
+				} as UploadMedia)),
+			})
+		} else {
+			setStatus({
+				status: "loading"
+			})
+		}
+	}, [session])
 
 	const isEditing = !!artist
 
@@ -24,27 +48,33 @@ export default function EditArtist({ artist, children }: EditArtistProps) {
 		defaultValues: {
 			name: artist?.name ?? '',
 			bio: artist?.bio ?? '',
-			media: artist?.media ?? [],
+			media: [] as UploadMedia[],
 		},
 
 		onSubmit: async ({ value }) => {
 			setStatus({ status: 'loading' })
 
 			try {
+				// upload media
+
 				const result = isEditing
 					? await updateArtist({
 							data: {
 								id: artist.id,
 								name: value.name,
 								bio: value.bio,
-								media: value.media,
+								media: value.media.map(m => ({
+									...m.media
+								} as Media)),
 							},
 						})
 					: await addArtist({
 							data: {
 								name: value.name,
 								bio: value.bio,
-								media: value.media,
+								media: value.media.map(m => ({
+									...m.media
+								} as Media)),
 							},
 						})
 

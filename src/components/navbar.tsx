@@ -124,8 +124,6 @@ export default function BetterAuthHeader({ session, isPending, error }: BetterAu
 	const [userMenuShowing, setUserMenuShowing] = useState(false);
 	const ref = useRef<HTMLDivElement>(null)
 
-	console.log('BetterAuthHeader rendered')
-
 	if (isPending) {
 		return <div className='loading h-8 w-40' />
 	}
@@ -160,7 +158,6 @@ export default function BetterAuthHeader({ session, isPending, error }: BetterAu
 						</Link>
 
 						<a
-							className='cursor-pointer'
 							onClick={async () => {
 								await authClient.signOut()
 								location.reload()

@@ -232,6 +232,7 @@ a {
 	color: var(--accent);
 	text-decoration: none;
 	transition: color 180ms ease;
+	cursor: pointer;
 }
 
 a:hover {
@@ -281,6 +282,11 @@ button:hover:not(:disabled) {
 button:disabled {
 	cursor: not-allowed;
 	background: var(--muted);
+}
+
+.button.secondary,
+button.secondary {
+	background: var(--background-3);
 }
 
 form {
@@ -354,6 +360,7 @@ hr {
 	margin: 1.5rem 0;
 }
 
+.input,
 input,
 select,
 textarea {
@@ -382,6 +389,7 @@ textarea:focus {
 	border-color: var(--accent);
 }
 
+.input:disabled,
 input:disabled,
 select:disabled,
 textarea:disabled {

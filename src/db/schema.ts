@@ -1,34 +1,48 @@
 import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
 export * from "../../auth-schema";
+import { user } from "./schema";
 
-export interface Media {
+export interface Comment {
+    commenter: string // userid
+    message: string
+}
+
+interface BaseMedia {
     id: string
-    name: string
     description: string
     createdAt: Date
     updatedAt: Date
+    contributor: string
 }
 
 export enum SongSource {
     SOUNDCLOUD = 'Soundcloud',
     SPOTIFY = 'Spotify',
     YOUTUBE = 'Youtube',
-}
-
-export interface SongMedia extends Media {
-    source: SongSource
-    uploadedOn: SongSource[]
+    UNKNOWN = 'Unknown',
 }
 
 export enum ImagePurpose {
     BANNER = 'Banner',
     COVER = 'Cover',
-    NONE = '',
+    NONE = 'None',
 }
 
-export interface ImageMedia extends Media {
+export interface SongMedia extends BaseMedia {
+    type: 'song'
+    source: SongSource
+}
+
+export interface ImageMedia extends BaseMedia {
+    type: 'image'
     purpose: ImagePurpose
 }
+
+export interface VideoMedia extends BaseMedia {
+    type: 'video'
+}
+
+export type Media = SongMedia | ImageMedia | VideoMedia
 
 export const artists = pgTable(
   'artist',
@@ -40,8 +54,17 @@ export const artists = pgTable(
     views: integer("views").notNull().default(0),
     bio: text('bio'),
 
+    contributor: text("contributor").references(() => user.id, {
+        onDelete: "set null",
+    }),
+
     media: jsonb('media')
       .$type<Media[]>()
+      .notNull()
+      .default([]),
+
+    comments: jsonb('comments')
+      .$type<Comment[]>()
       .notNull()
       .default([]),
 
