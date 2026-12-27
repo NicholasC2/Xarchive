@@ -1,14 +1,13 @@
-import { authClient } from '#/lib/auth-client'
-import { createFileRoute } from '@tanstack/react-router'
-import DashboardNav from './-nav'
-import { useForm } from '@tanstack/react-form'
-import { useEffect, useState } from 'react'
-import { requireAuth } from '#/lib/auth-proxy'
-import type { Status } from '../__root'
+import { authClient } from "#/lib/auth-client"
+import { requireAuth } from "#/lib/auth-proxy"
+import { createFileRoute } from "@tanstack/react-router"
+import { useEffect, useState } from "react"
+import type { Status } from "../__root"
+import { useForm } from "@tanstack/react-form"
 
 export const Route = createFileRoute('/dashboard/')({
-  	beforeLoad: requireAuth,
-	component: UpdateInfo,
+    beforeLoad: requireAuth,
+    component: UpdateInfo,
 })
 
 export default function UpdateInfo() {
@@ -57,79 +56,68 @@ export default function UpdateInfo() {
 		},
 	})
 
-	return (
-		<div 
-			className="flex flex-row gap-3 h-full w-full"
-			style={{
-				background: "var(--background-2)"
-			}}
-		>
-			<DashboardNav />
+	return <form
+        onSubmit={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            void form.handleSubmit()
+        }}
+        style={{
+            margin: 0,
+            flex: 1,
+            border: 0
+        }}
+    >
+        <h1>Update Info</h1>
 
-			<form
-				onSubmit={(e) => {
-					e.preventDefault()
-					e.stopPropagation()
-					void form.handleSubmit()
-				}}
-				style={{
-					margin: 0,
-					flex: 1,
-					border: 0
-				}}
-			>
-				<h1>Update Info</h1>
+        {/* Name */}
+        <form.Field
+            name="name"
+            children={(field) => (
+                <div>
+                    <label htmlFor={field.name}>Name</label>
 
-				{/* Name */}
-				<form.Field
-					name="name"
-					children={(field) => (
-						<div>
-							<label htmlFor={field.name}>Name</label>
+                    <input
+                        id={field.name}
+                        type="text"
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) =>
+                            field.handleChange(e.target.value)
+                        }
+                        disabled={status.status == "loading"}
+                    />
+                </div>
+            )}
+        />
 
-							<input
-								id={field.name}
-								type="text"
-    							value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) =>
-									field.handleChange(e.target.value)
-								}
-								disabled={status.status == "loading"}
-							/>
-						</div>
-					)}
-				/>
+        {/* Bio */}
+        <form.Field
+            name="bio"
+            children={(field) => (
+                <div>
+                    <label htmlFor={field.name}>Bio</label>
 
-				{/* Bio */}
-				<form.Field
-					name="bio"
-					children={(field) => (
-						<div>
-							<label htmlFor={field.name}>Bio</label>
+                    <textarea
+                        id={field.name}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) =>
+                            field.handleChange(e.target.value)
+                        }
+                        disabled={status.status == "loading"}
+                    />
+                </div>
+            )}
+        />
 
-							<textarea
-								id={field.name}
-    							value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) =>
-									field.handleChange(e.target.value)
-								}
-								disabled={status.status == "loading"}
-							/>
-						</div>
-					)}
-				/>
+        <button 
+            type="submit"
+            disabled={status.status == "loading"}
+        >
+            Update Info
+        </button>
 
-				<button 
-					type="submit"
-					disabled={status.status == "loading"}
-				>
-					Update Info
-				</button>
-
-      			{status.message && <span className={`${status.status}-text`}>{status.message}</span>}
-			</form>
-		</div>
-	)
+        {status.message && <span className={`${status.status}-text`}>{status.message}</span>}
+    </form>
 }

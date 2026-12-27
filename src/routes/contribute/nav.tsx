@@ -1,20 +1,21 @@
-import { Link, useLocation } from "@tanstack/react-router"
-import "./nav.css"
-import type { AnchorHTMLAttributes } from "react"
+import { Link, useLocation } from '@tanstack/react-router'
+import type { AnchorHTMLAttributes } from 'react';
 
 export default function ContributeNav() {
-    return (
-        <>
-            <h1>Contribute</h1>
-            <div className="contribute-nav">
-                <ContributeLink
-                    to="/contribute/artist"
-                >
-                    Artist
-                </ContributeLink>
-            </div>
-        </>
-    )
+    return <>
+        <h1>Contribute</h1>
+        <div style={{
+            display: "flex",
+            flexDirection: "row",
+            gap: "calc(var(--spacing) * 1)"
+        }}>
+            <ContributeLink
+                to="/contribute/artist"
+            >
+                Artist
+            </ContributeLink>
+        </div>
+    </>
 }
 
 interface ContributeLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {

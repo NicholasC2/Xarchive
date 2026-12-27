@@ -3,16 +3,17 @@ import { useForm } from '@tanstack/react-form'
 import { authClient } from '#/lib/auth-client'
 import { useState } from 'react'
 import { requireGuest } from '#/lib/auth-proxy'
-import type { Status } from '../__root'
-import { FcGoogle } from 'react-icons/fc'
+import type { Status } from './__root'
+import { FcGoogle } from "react-icons/fc";
 
-export const Route = createFileRoute('/signup/')({
+export const Route = createFileRoute('/login')({
 	beforeLoad: requireGuest,
-	component: SignupForm,
+	component: LoginForm,
 })
 
-export default function SignupForm() {
+export default function LoginForm() {
 	const [status, setStatus] = useState<Status>({})
+
 	const router = useRouter();
 	const search = Route.useSearch() as any
 	const redirectTo = search.redirect_uri || '/'
@@ -21,8 +22,6 @@ export default function SignupForm() {
 		defaultValues: {
 			email: '',
 			password: '',
-			confirmPassword: '',
-			name: ''
 		},
 
 		onSubmit: async ({ value }) => {
@@ -30,33 +29,26 @@ export default function SignupForm() {
 				status: "loading"
 			})
 
-			if(value.password == value.confirmPassword) {
-				const result = await authClient.signUp.email({
-					email: value.email,
-					password: value.password,
-					name: value.name
-				})
+			const result = await authClient.signIn.email({
+				email: value.email,
+				password: value.password,
+				callbackURL: redirectTo
+			})
 
-				setStatus({})
+			setStatus({})
 
-				if(result.error) {
-					setStatus({
-						status: "fail",
-						message: result.error.message ?? "Sign up failed"
-					})
-				} else {
-					setStatus({
-						status: "success",
-						message: "Sign up successful, redirecting..."
-					})
-
-					router.navigate({ to: redirectTo })
-				}
-			} else {
+			if(result.error) {
 				setStatus({
 					status: "fail",
-					message: "Passwords must match"
+					message: result.error.message ?? "Sign in failed"
 				})
+			} else {
+				setStatus({
+					status: "success",
+					message: "Sign in successful, redirecting..."
+				})
+
+				router.navigate({ to: redirectTo })
 			}
 		},
 	})
@@ -75,8 +67,8 @@ export default function SignupForm() {
 				void form.handleSubmit()
 			}}
 		>
-			<h1>Sign up</h1>
-			
+			<h1>Login</h1>
+
 			{/* Email */}
 			<form.Field
 				name="email"
@@ -87,29 +79,6 @@ export default function SignupForm() {
 						<input
 							id={field.name}
 							type="email"
-							autoComplete="off"
-    						value={field.state.value}
-							onBlur={field.handleBlur}
-							onChange={(e) =>
-								field.handleChange(e.target.value)
-							}
-							disabled={status.status == "loading"}
-						/>
-					</div>
-				)}
-			/>
-
-			{/* Name */}
-			<form.Field
-				name="name"
-				children={(field) => (
-					<div>
-						<label htmlFor={field.name}>Name</label>
-
-						<input
-							id={field.name}
-							type="text"
-							autoComplete="off"
     						value={field.state.value}
 							onBlur={field.handleBlur}
 							onChange={(e) =>
@@ -131,7 +100,6 @@ export default function SignupForm() {
 						<input
 							id={field.name}
 							type="password"
-							autoComplete="new-password"
     						value={field.state.value}
 							onBlur={field.handleBlur}
 							onChange={(e) =>
@@ -143,31 +111,11 @@ export default function SignupForm() {
 				)}
 			/>
 
-			{/* Confirm password */}
-			<form.Field
-				name="confirmPassword"
-				children={(field) => (
-					<div>
-						<label htmlFor={field.name}>Confirm password</label>
-
-						<input
-							id={field.name}
-							type="password"
-							autoComplete="new-password"
-    						value={field.state.value}
-							onBlur={field.handleBlur}
-                    		onChange={(e) => field.handleChange(e.target.value)}
-							disabled={status.status == "loading"}
-						/>
-					</div>
-				)}
-			/>
-
 			<button 
 				type="submit"
 				disabled={status.status == "loading"}
 			>
-				Sign up
+				Login
 			</button>
 
 			<div className='flex flex-row gap-2'>
